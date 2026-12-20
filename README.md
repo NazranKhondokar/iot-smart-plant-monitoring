@@ -47,6 +47,42 @@ Software verification completed during project preparation: the default USB-safe
 
 The local configuration file is excluded by `.gitignore` because it may contain Wi-Fi credentials and an API token. Never share it, your compiled binary, or logs containing network credentials publicly.
 
+## Sensor circuit connection diagram
+
+Use one of your classic ESP32-WROOM development boards. Power it from your computer through USB and connect the sensors using the printed GPIO labels on the board or screw terminal adapter. The four ESP32 pin groups in this diagram all represent the same board.
+
+![Pin-by-pin ESP32 wiring diagram for the capacitive soil moisture sensor, AHT20, float switch and BH1750, including the soil pull-down and shared I2C pull-ups](docs/esp32-sensor-wiring.svg)
+
+### Pin connection checklist
+
+| Sensor | Sensor terminal | ESP32 connection | Wire color in diagram |
+| --- | --- | --- | --- |
+| Capacitive soil moisture | VCC | 3V3 | Red |
+| | GND | GND | Dark gray |
+| | AOUT / SIG | GPIO34 (ADC1) | Orange |
+| AHT20 temperature and humidity | VCC / VIN | 3V3 | Red |
+| | GND | GND | Dark gray |
+| | SDA | GPIO21 | Green |
+| | SCL | GPIO22 | Blue |
+| Reservoir float switch | Contact 1 | GPIO27 | Purple |
+| | Contact 2 | GND | Dark gray |
+| BH1750 light (optional) | VCC | 3V3 | Red |
+| | GND | GND | Dark gray |
+| | SDA | GPIO21 | Green |
+| | SCL | GPIO22 | Blue |
+| | ADDR (if exposed) | GND (address `0x23`) | Dark gray |
+
+### Connecting your breadboard
+
+1. Disconnect USB. Connect ESP32 **3V3** to the positive breadboard rail and **GND** to the negative rail. Check continuity if a rail is split into sections.
+2. Connect each sensor's power and ground to these shared rails. Verify the actual pin labels on your purchased modules, since their physical order can vary.
+3. Connect the soil sensor signal to **GPIO34** and a **100 kΩ resistor** between GPIO34 and GND. This gives the input a defined low reading if the probe is unplugged.
+4. Connect AHT20 SDA to **GPIO21** and SCL to **GPIO22**. BH1750 shares the same two lines. Their addresses are `0x38` and `0x23`, respectively. If the breakouts do not include adequate pull-ups, add one **4.7 kΩ resistor from SDA to 3V3** and one **4.7 kΩ resistor from SCL to 3V3** for the shared bus.
+5. Connect the float switch directly between **GPIO27** and GND. Orient it so the contact closes when enough water is present and opens when the reservoir is low. The firmware already enables an internal pull-up on GPIO27.
+6. Reconnect USB, enable the relevant sensor in `include/plant_local_config.h`, rebuild, upload, and inspect the serial monitor. Start with the soil moisture sensor and AHT20 before adding the other sensors.
+
+**Before powering up:** check the purchased sensor modules support 3.3 V operation and that their outputs never exceed the ESP32 input voltage limits. Connect the system using the GPIO numbers printed on the board, since physical pin positions vary between ESP32 development boards. GPIO25 and GPIO26 are reserved for the pump and fan drivers; follow the separate actuator power instructions in [Hardware and wiring](docs/HARDWARE.md) before connecting either motor.
+
 ## Architecture
 
 ```mermaid

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="0 0 1000 900" role="img" aria-labelledby="title description">
+  <title id="title">ESP32 smart plant sensor wiring</title>
+  <desc id="description">Four pin-to-pin sensor circuits connect to the same USB-powered ESP32-WROOM board. Soil moisture uses GPIO34, AHT20 and optional BH1750 share GPIO21 and GPIO22, and a dry-contact float switch uses GPIO27. All grounds are common. A 100 kilohm soil signal pull-down and optional 4.7 kilohm I2C pull-ups are shown.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #172436; font-size: 17px; }
+    .title { font-size: 31px; font-weight: 700; }
+    .subtitle { font-size: 17px; fill: #42566c; }
+    .heading { font-size: 21px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .note { font-size: 15px; fill: #42566c; }
+    .panel { fill: #f7fafc; stroke: #b6c8d7; stroke-width: 1.5; }
+    .device { fill: #fff; stroke: #8da3b4; stroke-width: 1.5; }
+    .wire { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+    .power { stroke: #c62828; }
+    .ground { stroke: #374151; }
+    .analog { stroke: #b45309; }
+    .sda { stroke: #087c48; }
+    .scl { stroke: #185cc3; }
+    .float { stroke: #7942b3; }
+    .resistor { fill: #fff; stroke: #374151; stroke-width: 2; }
+    .port { fill: #fff; stroke-width: 1.7; }
+    .junction { stroke: none; }
+  </style>
+
+  <rect width="1000" height="900" fill="#fff"/>
+  <text class="title" x="25" y="42">ESP32 sensor connection diagram</text>
+  <text class="subtitle" x="25" y="71">One USB-powered ESP32-WROOM · all 3V3 and GND connections share the same rails</text>
+  <text class="subtitle" x="25" y="94">Match the printed GPIO and sensor pin labels. Diagram shows electrical connections, not header positions.</text>
+
+  <!-- Capacitive soil moisture sensor -->
+  <rect class="panel" x="25" y="116" width="462" height="282" rx="8"/>
+  <text class="heading" x="42" y="146">1. Capacitive soil moisture sensor</text>
+  <rect class="device" x="44" y="167" width="130" height="187" rx="5"/>
+  <rect class="device" x="345" y="167" width="123" height="187" rx="5"/>
+  <text class="label" x="109" y="190" text-anchor="middle">ESP32</text>
+  <text class="label" x="406.5" y="190" text-anchor="middle">SOIL SENSOR</text>
+  <path class="wire power" d="M174 212 H345"/>
+  <path class="wire analog" d="M174 261 H345"/>
+  <path class="wire ground" d="M174 332 H345"/>
+  <text x="56" y="218">3V3</text><text x="457" y="218" text-anchor="end">VCC</text>
+  <text x="56" y="267">GPIO34</text><text x="457" y="267" text-anchor="end">AOUT</text>
+  <text x="56" y="338">GND</text><text x="457" y="338" text-anchor="end">GND</text>
+  <path class="wire ground" d="M248 261 V275 M248 313 V332"/>
+  <rect class="resistor" x="242" y="275" width="12" height="38"/>
+  <circle class="junction" cx="248" cy="261" r="4" fill="#b45309"/>
+  <circle class="junction" cx="248" cy="332" r="4" fill="#374151"/>
+  <text class="label" x="265" y="291">100 kΩ</text>
+  <text class="note" x="265" y="309">pull-down</text>
+  <circle class="port power" cx="174" cy="212" r="4"/><circle class="port power" cx="345" cy="212" r="4"/>
+  <circle class="port analog" cx="174" cy="261" r="4"/><circle class="port analog" cx="345" cy="261" r="4"/>
+  <circle class="port ground" cx="174" cy="332" r="4"/><circle class="port ground" cx="345" cy="332" r="4"/>
+  <text class="note" x="42" y="380">GPIO34 is the analog input. Calibrate with the resistor fitted.</text>
+
+  <!-- AHT20 -->
+  <rect class="panel" x="513" y="116" width="462" height="282" rx="8"/>
+  <text class="heading" x="531" y="146">2. AHT20 temperature and humidity</text>
+  <rect class="device" x="532" y="167" width="135" height="187" rx="5"/>
+  <rect class="device" x="838" y="167" width="118" height="187" rx="5"/>
+  <text class="label" x="599.5" y="190" text-anchor="middle">ESP32</text>
+  <text class="label" x="897" y="190" text-anchor="middle">AHT20</text>
+  <path class="wire power" d="M667 212 H838"/>
+  <path class="wire sda" d="M667 252 H838"/>
+  <path class="wire scl" d="M667 292 H838"/>
+  <path class="wire ground" d="M667 332 H838"/>
+  <text x="544" y="218">3V3</text><text x="944" y="218" text-anchor="end">VCC / VIN</text>
+  <text x="544" y="258">GPIO21</text><text x="944" y="258" text-anchor="end">SDA</text>
+  <text x="544" y="298">GPIO22</text><text x="944" y="298" text-anchor="end">SCL</text>
+  <text x="544" y="338">GND</text><text x="944" y="338" text-anchor="end">GND</text>
+  <circle class="port power" cx="667" cy="212" r="4"/><circle class="port power" cx="838" cy="212" r="4"/>
+  <circle class="port sda" cx="667" cy="252" r="4"/><circle class="port sda" cx="838" cy="252" r="4"/>
+  <circle class="port scl" cx="667" cy="292" r="4"/><circle class="port scl" cx="838" cy="292" r="4"/>
+  <circle class="port ground" cx="667" cy="332" r="4"/><circle class="port ground" cx="838" cy="332" r="4"/>
+  <text class="note" x="531" y="380">I2C address 0x38. See the shared bus pull-ups below.</text>
+
+  <!-- Reservoir float switch -->
+  <rect class="panel" x="25" y="414" width="462" height="252" rx="8"/>
+  <text class="heading" x="42" y="444">3. Reservoir float switch</text>
+  <rect class="device" x="44" y="465" width="130" height="134" rx="5"/>
+  <rect class="device" x="345" y="465" width="123" height="134" rx="5"/>
+  <text class="label" x="109" y="486" text-anchor="middle">ESP32</text>
+  <text class="label" x="406.5" y="486" text-anchor="middle">FLOAT SWITCH</text>
+  <path class="wire float" d="M174 505 H382"/>
+  <path class="wire ground" d="M174 574 H382"/>
+  <text x="56" y="511">GPIO27</text>
+  <text x="56" y="580">GND</text>
+  <circle class="port float" cx="174" cy="505" r="4"/><circle class="port float" cx="345" cy="505" r="4"/>
+  <circle class="port ground" cx="174" cy="574" r="4"/><circle class="port ground" cx="345" cy="574" r="4"/>
+  <path class="wire ground" d="M382 505 V522 M382 557 V574 M382 557 L412 526"/>
+  <circle cx="382" cy="522" r="4" fill="#374151"/><circle cx="382" cy="557" r="4" fill="#374151"/>
+  <text class="note" x="42" y="622">Closed contact = enough water.</text>
+  <text class="note" x="42" y="642">Open or unplugged = low water. Internal GPIO pull-up enabled.</text>
+
+  <!-- Optional BH1750 -->
+  <rect class="panel" x="513" y="414" width="462" height="252" rx="8"/>
+  <text class="heading" x="531" y="444">4. BH1750 light sensor (optional)</text>
+  <rect class="device" x="532" y="465" width="135" height="170" rx="5"/>
+  <rect class="device" x="838" y="465" width="118" height="170" rx="5"/>
+  <text class="label" x="599.5" y="486" text-anchor="middle">ESP32</text>
+  <text class="label" x="897" y="486" text-anchor="middle">BH1750</text>
+  <path class="wire power" d="M667 505 H838"/>
+  <path class="wire sda" d="M667 535 H838"/>
+  <path class="wire scl" d="M667 565 H838"/>
+  <path class="wire ground" d="M667 595 H838 M752 595 V617 H838"/>
+  <circle class="junction" cx="752" cy="595" r="4" fill="#374151"/>
+  <text x="544" y="511">3V3</text><text x="944" y="511" text-anchor="end">VCC</text>
+  <text x="544" y="541">GPIO21</text><text x="944" y="541" text-anchor="end">SDA</text>
+  <text x="544" y="571">GPIO22</text><text x="944" y="571" text-anchor="end">SCL</text>
+  <text x="544" y="601">GND</text><text x="944" y="601" text-anchor="end">GND</text>
+  <text class="label" x="944" y="623" text-anchor="end">ADDR*</text>
+  <circle class="port power" cx="667" cy="505" r="4"/><circle class="port power" cx="838" cy="505" r="4"/>
+  <circle class="port sda" cx="667" cy="535" r="4"/><circle class="port sda" cx="838" cy="535" r="4"/>
+  <circle class="port scl" cx="667" cy="565" r="4"/><circle class="port scl" cx="838" cy="565" r="4"/>
+  <circle class="port ground" cx="667" cy="595" r="4"/><circle class="port ground" cx="838" cy="595" r="4"/>
+  <circle class="port ground" cx="838" cy="617" r="4"/>
+  <text class="note" x="531" y="653">*If exposed, ADDR goes to GND for I2C address 0x23.</text>
+
+  <!-- Shared I2C pull-ups -->
+  <rect class="panel" x="25" y="682" width="950" height="168" rx="8"/>
+  <text class="heading" x="42" y="712">Shared I2C bus — pull-ups only if needed</text>
+  <text class="note" x="42" y="739">AHT20 and BH1750 connect in parallel.</text>
+  <text class="note" x="42" y="761">If breakouts have no adequate pull-ups, add</text>
+  <text class="note" x="42" y="783">one resistor per line on the shared bus.</text>
+  <text class="label" x="449" y="738">3V3</text>
+  <path class="wire power" d="M490 732 H925"/>
+  <path class="wire power" d="M622 732 V746 M835 732 V746"/>
+  <rect class="resistor" x="616" y="746" width="12" height="31"/>
+  <rect class="resistor" x="829" y="746" width="12" height="31"/>
+  <text class="label" x="635" y="768">4.7 kΩ</text>
+  <text class="label" x="848" y="768">4.7 kΩ</text>
+  <path class="wire sda" d="M622 777 V803 H490 M622 803 H705"/>
+  <path class="wire scl" d="M835 777 V803 H925 M835 803 H748"/>
+  <circle class="junction" cx="622" cy="732" r="4" fill="#c62828"/><circle class="junction" cx="835" cy="732" r="4" fill="#c62828"/>
+  <circle class="junction" cx="622" cy="803" r="4" fill="#087c48"/><circle class="junction" cx="835" cy="803" r="4" fill="#185cc3"/>
+  <text class="label" x="598" y="827" text-anchor="middle">SDA / GPIO21</text>
+  <text class="label" x="837" y="827" text-anchor="middle">SCL / GPIO22</text>
+  <text class="note" x="25" y="877">Disconnect USB before wiring. Keep every signal within its ESP32 input voltage limits and share ground.</text>
+</svg>
